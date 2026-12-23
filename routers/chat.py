@@ -120,7 +120,7 @@ def chat(req: ChatRequest, request: Request):
         "answer": answer,
         "sources": guard.used_sources(answer, sources),
         "next_step": next_step,
-        "projects": [
+        "projects": [] if blocked else [
             {
                 "project_id": p.get("project_id"), "name": p.get("name"), "path": p.get("path"), "price": p.get("price"),
                 "configurations": p.get("configurations"), "possession": p.get("possession"), "ready_to_move": p.get("ready_to_move"),

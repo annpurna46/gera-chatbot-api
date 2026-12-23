@@ -35,7 +35,7 @@ _FALSE_CLAIM = re.compile(
     r"|\b(site visit|visit|slot)\b.{0,40}\b(is|has been|have been) (booked|scheduled|confirmed|reserved)\b", re.I)
 # A promise of a specific slot ("will arrange a visit on Saturday at 11 am") is also a claim we cannot back.
 _SLOT_PROMISE = re.compile(r"\b(will|'ll|going to)\b.{0,40}\b(arrange|schedule|book|confirm|fix)\b.{0,80}\b(at|on|for)\b.{0,30}(\d{1,2}\s?(am|pm)|saturday|sunday|monday|tuesday|wednesday|thursday|friday|tomorrow)", re.I)
-_RAW_LEAK = re.compile(r"<source>.*?</source>|</?source>|^[ \t]*(Segment|Concept|Status|Configurations|Possession|Location|Price)[ \t]*:[^\n]*$", re.I | re.M | re.S)
+_RAW_LEAK = re.compile(r"\u3010[^\u3011]*\u3011|<source>.*?</source>|</?source>|^[ \t]*(Segment|Concept|Status|Configurations|Possession|Location|Price)[ \t]*:[^\n]*$", re.I | re.M | re.S)
 _REFUSAL = re.compile(r"(don'?t have|can'?t share|can only help|didn'?t quite get|not able to|unable to)", re.I)
 
 
