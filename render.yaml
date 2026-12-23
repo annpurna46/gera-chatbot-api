@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: gera-chatbot-api
+    runtime: python
+    plan: starter
+    rootDir: .
+    buildCommand: pip install -r requirements-render.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /status
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: CHATBOT_EMBEDDINGS
+        value: onnx
+      - key: CHATBOT_DEMO_DATA
+        value: "true"
+      - key: FRONTEND_URL
+        value: https://www.gera.in
+      - key: CHATBOT_LLM_PROVIDER
+        value: openai
+      - key: CHATBOT_LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: CHATBOT_LLM_MODEL
+        value: openai/gpt-oss-120b
+      - key: CHATBOT_LLM_API_KEY
+        sync: false          # paste your Groq key in the Render dashboard
+      - key: CHATBOT_ADMIN_SECRET
+        generateValue: true
+      - key: CHATBOT_ALLOWED_ORIGINS
+        value: "*"
