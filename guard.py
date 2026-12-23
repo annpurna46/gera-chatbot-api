@@ -71,10 +71,17 @@ def precheck(question: str) -> str | None:
     return None
 
 
+# Things the assistant itself promises to do ("I'll forward / book / confirm ...").
+_SELF_PROMISE = re.compile(r"\b(i|we)(?:'ll| will)\s+(?:go ahead and\s+)?(forward|send|pass|book|schedule|arrange|confirm|reserve|register)\b", re.I)
+# The team calling "to confirm the Saturday 11 am slot" asserts a specific slot exists.
+_SLOT_TEXT = re.compile(r"\bconfirm\b.{0,30}\b(\d{1,2}\s?(am|pm)|saturday|sunday|monday|tuesday|wednesday|thursday|friday|tomorrow)\b", re.I)
+
+
 def clean_answer(text: str) -> tuple[str, bool]:
     """Remove leaked source markup; replace false action claims. Returns (text, claim_was_blocked)."""
     text = _RAW_LEAK.sub("", text).strip()
-    if _FALSE_CLAIM.search(text) or _SLOT_PROMISE.search(text):
+    plain = text.replace("\u2019", "'").replace("\u2018", "'")  # models write curly apostrophes
+    if _FALSE_CLAIM.search(plain) or _SLOT_PROMISE.search(plain) or _SELF_PROMISE.search(plain) or _SLOT_TEXT.search(plain):
         return NO_CLAIM_ANSWER, True
     return text, False
 

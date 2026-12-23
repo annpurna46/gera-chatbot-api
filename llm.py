@@ -188,6 +188,12 @@ def _clean_filters(raw: dict) -> dict:
             except ValueError:
                 value = None
         if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0:
+            if key in ("priceMax", "priceMin"):
+                # Small models often send "1.5" for 1.5 crore or "95" for 95 lakh instead of rupees.
+                if value < 50:
+                    value *= 10_000_000
+                elif value < 1000:
+                    value *= 100_000
             where[key] = float(value)
     ready = raw.get("readyToMove")
     if isinstance(ready, str) and ready.lower() in ("true", "false"):
