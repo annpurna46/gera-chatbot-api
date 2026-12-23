@@ -1,8 +1,12 @@
+import json
 import logging
+import queue
 import re
+import threading
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 import approved
@@ -40,7 +44,42 @@ def _client_id(request: Request) -> str:
 
 @router.post("/chat")
 def chat(req: ChatRequest, request: Request):
-    if not ratelimit.allow(_client_id(request)):
+    return run_chat(req, _client_id(request))
+
+
+@router.post("/chat/stream")
+def chat_stream(req: ChatRequest, request: Request):
+    """Server-sent events: progress messages while the answer is prepared, then the final result."""
+    client = _client_id(request)
+    q: "queue.Queue[dict]" = queue.Queue()
+
+    def work():
+        try:
+            q.put({"type": "final", "data": run_chat(req, client, lambda text: q.put({"type": "status", "text": text}))})
+        except HTTPException as exc:
+            q.put({"type": "error", "status": exc.status_code, "detail": exc.detail})
+        except Exception:
+            log.exception("stream chat failed")
+            q.put({"type": "error", "status": 500, "detail": "The assistant is not available right now."})
+
+    threading.Thread(target=work, daemon=True).start()
+
+    def events_iter():
+        while True:
+            try:
+                item = q.get(timeout=100)
+            except queue.Empty:
+                break
+            yield f"data: {json.dumps(item, ensure_ascii=False)}\n\n"
+            if item["type"] in ("final", "error"):
+                break
+
+    return StreamingResponse(events_iter(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+def run_chat(req: ChatRequest, client_id: str, progress=None):
+    say = progress or (lambda _text: None)
+    if not ratelimit.allow(client_id):
         raise HTTPException(status_code=429, detail="Too many questions in a short time. Please wait a moment.")
 
     if not req.history:
@@ -65,6 +104,7 @@ def chat(req: ChatRequest, request: Request):
     previous = next((m["content"] for m in reversed(history) if m["role"] == "user"), "")
     retrieval_text = f"{previous}\n{req.question}".strip()
 
+    say("Looking through Gera's project information…")
     try:
         [vector] = embed([retrieval_text])
         chunks = query(req.instance, vector, config.TOP_K)
@@ -77,6 +117,8 @@ def chat(req: ChatRequest, request: Request):
         "projects": [],
     }
 
+    say("Preparing your answer…")
+    llm.set_progress(say)
     try:
         result = llm.answer(req.instance, req.question, history, chunks)
     except (llm.LLMBusy, llm.LLMError):

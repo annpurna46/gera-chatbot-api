@@ -27,6 +27,19 @@ MAX_TOOL_ROUNDS = 4
 
 import threading
 
+_progress = threading.local()
+
+
+def set_progress(fn) -> None:
+    _progress.fn = fn
+
+
+def _say(text: str) -> None:
+    fn = getattr(_progress, "fn", None)
+    if fn:
+        fn(text)
+
+
 _model_override = threading.local()  # per-request model switch used by answer() retries
 
 
@@ -71,7 +84,7 @@ FORMAT_RULES = (
     "Starting prices exclude GST, stamp duty and registration. Search results include indicative_all_in_inr: when a visitor gives an all-inclusive budget, compare it with that figure, never with the starting price, "
     "and state the assumptions (all_in_assumptions) and that the Gera team confirms the exact all-in cost. "
     "When asked to choose or recommend one home, give exactly one pick, one alternative and the reason tied to what the visitor said. "
-    "Existing Gera owners with a complaint or service issue should be pointed to customer care through the Contact Us page (https://www.gera.in/contact-us/); do not offer a sales enquiry for them. "
+    "Existing Gera owners with a complaint or service issue are not sales leads: be kind, call offer_next_step with kind \"support\" so a service request form appears, and say a ticket number is issued when they submit it. Do not offer a site visit or sales enquiry to them. "
     "Reply in the same language and script as the visitor's latest message: Roman Hinglish gets Roman Hinglish, English gets English, and use Devanagari only if they wrote in Devanagari."
 )
 
@@ -139,7 +152,7 @@ SEARCH_PROJECTS_TOOL = {
 }
 
 NEXT_STEP_KINDS = {
-    "site": ["enquiry", "site_visit"],
+    "site": ["enquiry", "site_visit", "support"],
     "reports": ["report_download", "enquiry"],
 }
 
@@ -147,7 +160,7 @@ NEXT_STEP_KINDS = {
 def _next_step_tool(instance: str) -> dict:
     return {
         "name": "offer_next_step",
-        "description": "Show the visitor a call to action in the chat (an enquiry form, a site visit form or the full report download). Use once per answer at most.",
+        "description": "Show the visitor a call to action in the chat (an enquiry form, a site visit form, a customer-care service request for existing owners, or the full report download). Use once per answer at most.",
         "parameters": {
             "type": "object",
             "properties": {
@@ -208,6 +221,7 @@ def _clean_filters(raw: dict) -> dict:
 def _run_tool(instance: str, name: str, tool_input: dict, captured: dict) -> str:
     """Execute one tool call and return the result text for the model."""
     if name == "search_projects" and instance == "site":
+        _say("Searching Gera's projects for you…")
         try:
             results = search_projects(_clean_filters(tool_input))
         except SourceError as exc:
@@ -348,12 +362,12 @@ def _complete(messages: list[dict], tools: list[dict], last_round: bool) -> dict
     body = {
         "model": _model_override.name or config.LLM_MODEL,
         "messages": messages,
-        "tools": tools,
+        **({"tools": tools} if tools else {}),
         "temperature": config.LLM_TEMPERATURE,
         "max_tokens": config.LLM_MAX_TOKENS,
         "stream": False,
     }
-    if last_round:
+    if last_round and tools:
         body["tool_choice"] = "none"
     # Explicit User-Agent: Cloudflare in front of hosted providers (Groq) rejects urllib's default with 403 / 1010.
     headers = {"Content-Type": "application/json", "User-Agent": "gera-assistant/1.0"}
@@ -474,3 +488,25 @@ def _answer_once(instance: str, question: str, history: list[dict], context_chun
         text = "I want to give you an accurate answer on this, so I'd suggest speaking to the Gera team directly. I can arrange that for you."
         captured["next_step"] = captured["next_step"] or {"kind": "enquiry", "project_id": None, "label": None}
     return {"answer": text, "next_step": captured["next_step"], "projects": captured["projects"]}
+
+
+def summarize_lead(context: str) -> str:
+    """A 3-line hand-over note for the sales team (needs, budget, objections). Empty string if it cannot be written."""
+    context = (context or "").strip()
+    if not context:
+        return ""
+    system = "You write hand-over notes for a real-estate sales team. From the chat excerpt, write at most 4 short lines: Needs, Budget, Preferences, Concerns. Use only what the visitor said; write 'not stated' where unknown. No greeting."
+    if config.LLM_PROVIDER in ("anthropic", "bedrock"):
+        try:
+            model = config.ANTHROPIC_MODEL if config.LLM_PROVIDER == "anthropic" else config.BEDROCK_MODEL
+            resp = _bedrock().messages.create(model=model, max_tokens=300, system=system, messages=[{"role": "user", "content": context}])
+            return "".join(b.text for b in resp.content if b.type == "text").strip()
+        except Exception:
+            log.warning("Claude summary failed; trying the fallback endpoint", exc_info=True)
+    if config.LLM_API_KEY or config.LLM_PROVIDER == "openai":
+        try:
+            msg = _complete([{"role": "system", "content": system}, {"role": "user", "content": context}], [], False)
+            return (msg.get("content") or "").strip()
+        except Exception:
+            log.warning("Lead summary failed", exc_info=True)
+    return ""

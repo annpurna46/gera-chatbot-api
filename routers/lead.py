@@ -27,7 +27,7 @@ _write_lock = threading.Lock()
 
 
 class Lead(BaseModel):
-    kind: Literal["enquiry", "site_visit", "report_download"]
+    kind: Literal["enquiry", "site_visit", "report_download", "support"]
     name: str = Field(min_length=1, max_length=80)
     phone: str = Field(min_length=1, max_length=20)
     email: str = Field(default="", max_length=120)
@@ -77,7 +77,7 @@ def submit_lead(lead: Lead, request: Request):
     if config.REQUIRE_OTP and not verified:
         raise HTTPException(status_code=422, detail="Please verify your mobile number with the one-time code first.")
 
-    ref = "GL-" + secrets.token_hex(3).upper()
+    ref = ("CC-" if lead.kind == "support" else "GL-") + secrets.token_hex(3).upper()
     booking_id = slot_label = None
     if lead.kind == "site_visit":
         if not lead.slot_id:
@@ -90,8 +90,12 @@ def submit_lead(lead: Lead, request: Request):
         "ref": ref, "received_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "kind": lead.kind, "name": name, "phone": phone, "email": email,
         "project_id": lead.project_id, "project_name": lead.project_name, "visit_preference": lead.visit_preference.strip(),
         "instance": lead.instance, "consent": True, "otp_verified": verified, "booking_id": booking_id, "slot": slot_label,
-        "context": lead.context.strip(),
+        "context": lead.context.strip(), "summary": "",
     }
+    if lead.context.strip():
+        import llm  # local import: keeps the lead module importable without the model client
+
+        record["summary"] = llm.summarize_lead(lead.context)
     try:
         if config.LEAD_WEBHOOK_URL:
             _forward(record)
@@ -104,4 +108,6 @@ def submit_lead(lead: Lead, request: Request):
         raise HTTPException(status_code=502, detail="We couldn't submit your details just now. Please try again in a moment.")
     log.info("Lead %s stored (%s)", ref, lead.kind)
     events.record("visit_booked" if booking_id else "need_captured", ref=ref)
+    if lead.kind == "support":
+        return {"ok": True, "ref": ref, "ticket": ref}
     return {"ok": True, "ref": ref, "booking_id": booking_id, "slot": slot_label}
