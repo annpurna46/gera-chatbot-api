@@ -1,10 +1,12 @@
 import logging
+import re
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 import config
+import guard
 import llm
 import ratelimit
 from embeddings import embed
@@ -38,6 +40,10 @@ def _client_id(request: Request) -> str:
 def chat(req: ChatRequest, request: Request):
     if not ratelimit.allow(_client_id(request)):
         raise HTTPException(status_code=429, detail="Too many questions in a short time. Please wait a moment.")
+
+    canned = guard.precheck(req.question)
+    if canned:
+        return {"answer": canned, "sources": [], "next_step": None, "projects": []}
 
     history = [m.model_dump() for m in req.history]
     # The API requires the conversation to start with a user turn.
@@ -77,10 +83,17 @@ def chat(req: ChatRequest, request: Request):
             seen.add(c["url"])
             sources.append({"title": c["title"], "url": c["url"]})
 
+    answer, blocked = guard.clean_answer(result["answer"])
+    next_step = result["next_step"]
+    if blocked and not next_step:
+        next_step = {"kind": "site_visit", "project_id": None, "label": None}
+    if not next_step and re.search(r"\bform\b", answer, re.I):
+        # The answer points to a form, so one must actually be there.
+        next_step = {"kind": "site_visit" if re.search(r"visit", answer, re.I) else "enquiry", "project_id": None, "label": None}
     return {
-        "answer": result["answer"],
-        "sources": sources[:4],
-        "next_step": result["next_step"],
+        "answer": answer,
+        "sources": guard.used_sources(answer, sources),
+        "next_step": next_step,
         "projects": [
             {"project_id": p.get("project_id"), "name": p.get("name"), "path": p.get("path"), "price": p.get("price")}
             for p in result["projects"]

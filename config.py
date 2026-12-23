@@ -59,3 +59,6 @@ MAX_HISTORY_MESSAGE_CHARS = 2000
 
 # Serve illustrative sample content when the CMS is unreachable (presentations only).
 DEMO_DATA = os.environ.get("CHATBOT_DEMO_DATA", "false").lower() == "true"
+
+# Where confirmed leads are POSTed (Gera Core lead API). Empty: leads are appended to leads.jsonl on this server.
+LEAD_WEBHOOK_URL = os.environ.get("CHATBOT_LEAD_WEBHOOK_URL", "")
