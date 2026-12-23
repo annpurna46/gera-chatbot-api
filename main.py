@@ -15,7 +15,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     # First boot: build any empty index straight away instead of waiting for a CMS edit.
-    if config.GERA_API_KEY:
+    if config.GERA_API_KEY or config.DEMO_DATA:
         empty = [i for i in config.INSTANCES if vectorstore.chunk_count(i) == 0]
         if empty:
             indexer.request_reindex(empty, delay=0)
