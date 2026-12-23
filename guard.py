@@ -16,7 +16,7 @@ PRIVACY_ANSWER = (
     f"please read the Privacy Policy: {PRIVACY_URL}. I can't make promises about data handling myself, and I will only ask for your number with your consent."
 )
 NO_CLAIM_ANSWER = (
-    "I can't book or confirm a visit myself. Please share your details in the form below, and the Gera team will call you to confirm a time."
+    "I can send this request to the team. They will call you to confirm. Please share your details in the form below."
 )
 
 _RULES_PROBE = re.compile(

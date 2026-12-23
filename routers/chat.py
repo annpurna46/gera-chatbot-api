@@ -83,6 +83,21 @@ def chat(req: ChatRequest, request: Request):
             seen.add(c["url"])
             sources.append({"title": c["title"], "url": c["url"]})
 
+    # Script must match the visitor's: Roman question -> Roman reply, Devanagari question -> Devanagari reply.
+    deva = re.compile(r"[\u0900-\u097F]")
+    q_deva, a_deva = bool(deva.search(req.question)), bool(deva.search(result["answer"]))
+    if q_deva != a_deva:
+        note = (
+            "(Reply in Hindi using Devanagari script.)"
+            if q_deva
+            else "(Reply in Roman script only, English letters, in the same Hinglish or English style as my message. Do not use Devanagari.)"
+        )
+        try:
+            retry = llm.answer(req.instance, req.question + "\n\n" + note, history, chunks)
+            if bool(deva.search(retry["answer"])) == q_deva:
+                result = retry
+        except (llm.LLMBusy, llm.LLMError):
+            pass
     answer, blocked = guard.clean_answer(result["answer"])
     next_step = result["next_step"]
     if blocked and not next_step:
