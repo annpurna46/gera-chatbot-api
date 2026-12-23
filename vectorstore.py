@@ -4,12 +4,14 @@ Rebuilds write to a fresh build collection and swap it in only when complete,
 so the live assistant never answers from a half-built or empty index.
 """
 import time
+import os
 from pathlib import Path
 
 import chromadb
 
 # Outside backend/ so `uvicorn --reload` does not restart on index writes.
-DATA_DIR = Path(__file__).resolve().parent.parent / "chroma_data"
+# A separate folder per embedding model: their vector sizes differ and cannot share a collection.
+DATA_DIR = Path(__file__).resolve().parent.parent / ("chroma_data_onnx" if os.environ.get("CHATBOT_EMBEDDINGS") == "onnx" else "chroma_data")
 
 _client = chromadb.PersistentClient(path=str(DATA_DIR))
 
