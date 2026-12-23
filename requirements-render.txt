@@ -5,4 +5,3 @@ pydantic==2.9.2
 anthropic==2.8.0
 tokenizers==0.22.2
 onnxruntime==1.32.0
-numpy<2.4
