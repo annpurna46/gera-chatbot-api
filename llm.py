@@ -24,6 +24,10 @@ log = logging.getLogger("gera.chatbot.llm")
 
 MAX_TOOL_ROUNDS = 4
 
+import threading
+
+_model_override = threading.local()  # per-request model switch used by answer() retries
+
 
 class LLMError(Exception):
     """The model endpoint failed or was unreachable."""
@@ -314,7 +318,7 @@ def _answer_bedrock(instance: str, history: list[dict], user_content: str, captu
 def _complete(messages: list[dict], tools: list[dict], last_round: bool) -> dict:
     """One chat completions call. Returns the assistant message."""
     body = {
-        "model": config.LLM_MODEL,
+        "model": _model_override.name or config.LLM_MODEL,
         "messages": messages,
         "tools": tools,
         "temperature": config.LLM_TEMPERATURE,
@@ -388,17 +392,27 @@ def _answer_openai(instance: str, history: list[dict], user_content: str, captur
 # --- Entry point -----------------------------------------------------------------------
 
 def answer(instance: str, question: str, history: list[dict], context_chunks: list[dict]) -> dict:
-    """Run one assistant turn with silent retries, so a transient provider hiccup never reaches the visitor."""
+    """Run one assistant turn with silent retries, so a transient provider hiccup never reaches the visitor.
+
+    Rate limits wait as long as the provider asks (capped), and later attempts switch to the fallback
+    model (its quota is separate on Groq).
+    """
+    import re
     import time
 
     last: Exception | None = None
-    for attempt in range(3):
+    for attempt in range(5):
+        _model_override.name = config.LLM_FALLBACK_MODEL if (attempt >= 2 and config.LLM_FALLBACK_MODEL) else None
         try:
             return _answer_once(instance, question, history, context_chunks)
         except (LLMBusy, LLMError) as exc:
             last = exc
             log.warning("LLM attempt %d failed: %s", attempt + 1, exc)
-            time.sleep(1.5 * (attempt + 1))
+            hint = re.search(r"try again in ([\d.]+)(ms|s)", str(exc))
+            wait = (float(hint.group(1)) / (1000 if hint.group(2) == "ms" else 1) + 0.5) if hint else 1.5 * (attempt + 1)
+            time.sleep(min(wait, 8))
+        finally:
+            _model_override.name = None
     raise last
 
 

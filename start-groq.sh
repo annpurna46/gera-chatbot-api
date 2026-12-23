@@ -9,4 +9,6 @@ export CHATBOT_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000,https
 export CHATBOT_LLM_PROVIDER=openai
 export CHATBOT_LLM_BASE_URL=https://api.groq.com/openai/v1
 export CHATBOT_LLM_MODEL=openai/gpt-oss-120b
+export CHATBOT_LLM_FALLBACK_MODEL=openai/gpt-oss-20b
+export CHATBOT_TOP_K=4
 exec .venv/Scripts/python.exe -m uvicorn main:app --port 8005

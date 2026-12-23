@@ -37,6 +37,7 @@ CLAUDE_MAX_TOKENS = int(os.environ.get("CHATBOT_MAX_TOKENS", "8000"))
 LLM_BASE_URL = os.environ.get("CHATBOT_LLM_BASE_URL", "http://localhost:11434/v1").rstrip("/")
 LLM_API_KEY = os.environ.get("CHATBOT_LLM_API_KEY", "")  # empty for Ollama
 LLM_MODEL = os.environ.get("CHATBOT_LLM_MODEL", "llama3.1:8b")
+LLM_FALLBACK_MODEL = os.environ.get("CHATBOT_LLM_FALLBACK_MODEL", "")  # tried after two failed attempts (separate quota)
 LLM_MAX_TOKENS = int(os.environ.get("CHATBOT_LLM_MAX_TOKENS", "800"))
 LLM_TEMPERATURE = float(os.environ.get("CHATBOT_LLM_TEMPERATURE", "0.2"))  # low: stick to the material
 LLM_TIMEOUT_SECONDS = float(os.environ.get("CHATBOT_LLM_TIMEOUT_SECONDS", "120"))  # local CPU models are slow

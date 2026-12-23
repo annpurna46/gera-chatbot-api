@@ -21,6 +21,10 @@ services:
         value: https://api.groq.com/openai/v1
       - key: CHATBOT_LLM_MODEL
         value: openai/gpt-oss-120b
+      - key: CHATBOT_TOP_K
+        value: "4"
+      - key: CHATBOT_LLM_FALLBACK_MODEL
+        value: openai/gpt-oss-20b
       - key: CHATBOT_LLM_API_KEY
         sync: false          # paste your Groq key in the Render dashboard
       - key: CHATBOT_ADMIN_SECRET
