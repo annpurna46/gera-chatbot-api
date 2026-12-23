@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="104" height="104" viewBox="0 0 104 104" fill="none" xmlns="http://www.w3.org/2000/svg">
+<foreignObject x="-12" y="-12" width="128" height="128"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(6px);clip-path:url(#bgblur_0_0_4_clip_path);height:100%;width:100%"></div></foreignObject><g id="Play Button" data-figma-bg-blur-radius="12">
+<rect x="0.75" y="0.75" width="102.5" height="102.5" rx="51.25" fill="white" fill-opacity="0.12"/>
+<rect x="0.75" y="0.75" width="102.5" height="102.5" rx="51.25" stroke="white" stroke-width="1.5"/>
+<path id="Play" d="M44 38L68 52L44 66V38Z" fill="white" stroke="black"/>
+</g>
+<defs>
+<clipPath id="bgblur_0_0_4_clip_path" transform="translate(12 12)"><rect x="0.75" y="0.75" width="102.5" height="102.5" rx="51.25"/>
+</clipPath></defs>
+</svg>

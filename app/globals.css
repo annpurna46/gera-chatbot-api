@@ -1,26 +1,222 @@
 @import "tailwindcss";
 
+/*
+ * Gera design tokens, taken from the Figma file "Gera Developers Digi".
+ * Futura and Canela are licensed faces: drop the licensed .woff2 files into
+ * public/fonts (see README) and they are picked up automatically. Until then
+ * Jost (Futura-like) and Cormorant (Canela-like) from Google Fonts stand in.
+ */
+@font-face {
+  font-family: "Futura PT Local";
+  src: local("Futura PT Light"), local("Futura-Light"), url("/fonts/futura-light.woff2") format("woff2");
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura PT Local";
+  src: local("Futura PT Medium"), local("Futura-Medium"), url("/fonts/futura-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Canela Local";
+  src: local("Canela Light"), local("Canela-Light"), url("/fonts/canela-light.woff2") format("woff2");
+  font-weight: 300;
+  font-display: swap;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-ink: #0e1a26;
+  --color-ink-soft: #112233;
+  --color-text: #212121;
+  --color-text-body: #202020;
+  --color-heading-alt: #1a2332;
+  --color-accent: #f96400;
+  --color-accent-bar: #f5821f;
+  --color-rail: #2b93d1;
+  --color-line: #d9d9d9;
+  --color-surface: #f8f8f8;
+  --color-surface-card: #f4f4f4;
+  --color-ice: #edf9ff;
+  --color-slate: #6b7a8d;
+  /* 04/11/26 mockups: brand blue panels (finder, CTA, footer, progress) and body copy grey. */
+  --color-brand: #025484;
+  --color-body: #3d3d3d;
+
+  --rail-width: 82px;
+
+  /* Font stacks: licensed face first, Google stand-in second. */
+  --font-futura: "Futura PT Local", var(--font-jost), "Futura", sans-serif;
+  --font-canela: "Canela Local", var(--font-cormorant), Georgia, serif;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--color-ink);
+  --color-ink-soft: var(--color-ink-soft);
+  --color-text: var(--color-text);
+  --color-text-body: var(--color-text-body);
+  --color-heading-alt: var(--color-heading-alt);
+  --color-accent: var(--color-accent);
+  --color-accent-bar: var(--color-accent-bar);
+  --color-rail: var(--color-rail);
+  --color-line: var(--color-line);
+  --color-surface: var(--color-surface);
+  --color-surface-card: var(--color-surface-card);
+  --color-ice: var(--color-ice);
+  --color-slate: var(--color-slate);
+  --color-brand: var(--color-brand);
+  --color-body: var(--color-body);
+
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-futura: var(--font-futura);
+  --font-canela: var(--font-canela);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: var(--color-text);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes fadein {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Section anchors land below the sticky page nav. */
+[data-anchor] {
+  scroll-margin-top: 80px;
+}
+
+@layer components {
+  /* Figma text styles (letter-spacing 2% throughout). */
+  .type-display {
+    font-family: var(--font-futura);
+    font-weight: 300;
+    font-size: clamp(44px, 6.6vw, 96px);
+    line-height: 1.08;
+    letter-spacing: 0.02em;
+  }
+  .type-h2 {
+    font-family: var(--font-canela);
+    font-weight: 300;
+    font-size: clamp(32px, 3.4vw, 48px);
+    line-height: 1.21;
+    letter-spacing: 0.02em;
+    text-transform: capitalize;
+  }
+  .type-h2-lg {
+    font-family: var(--font-canela);
+    font-weight: 300;
+    font-size: clamp(40px, 5vw, 72px);
+    line-height: 1.19;
+    letter-spacing: 0.02em;
+    text-transform: capitalize;
+  }
+  .type-h4 {
+    font-family: var(--font-futura);
+    font-weight: 300;
+    font-size: clamp(26px, 2.8vw, 40px);
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+  }
+  .type-eyebrow {
+    font-family: var(--font-futura);
+    font-weight: 500;
+    font-size: clamp(18px, 1.7vw, 24px);
+    line-height: 1.33;
+    letter-spacing: 0.02em;
+    color: var(--color-accent);
+  }
+  .type-body-l {
+    font-family: var(--font-futura);
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 26px;
+    letter-spacing: 0.02em;
+  }
+  .type-body-r {
+    font-family: var(--font-futura);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0.02em;
+  }
+
+  /*
+   * Text styles from the 04/11/26 desktop mockups (Home V2, Project Listing, Project Detail).
+   * Headings are Futura Light, body is Futura Medium, letter-spacing 2% throughout.
+   * Sizes are the 1440px values; headings scale down on small screens.
+   */
+  .t-display,
+  .t-h1,
+  .t-h2,
+  .t-h3,
+  .t-h4,
+  .t-h4s,
+  .t-h5 {
+    font-family: var(--font-futura);
+    font-weight: 300;
+    letter-spacing: 0.02em;
+  }
+  .t-display { font-size: clamp(52px, 8.4vw, 120px); line-height: 1.067; }
+  .t-h1 { font-size: clamp(44px, 6.7vw, 96px); line-height: 1.083; text-transform: capitalize; }
+  .t-h2 { font-size: clamp(36px, 5vw, 72px); line-height: 1.111; text-transform: capitalize; }
+  .t-h3 { font-size: clamp(32px, 3.9vw, 56px); line-height: 1.143; text-transform: capitalize; }
+  .t-h4 { font-size: clamp(28px, 2.8vw, 40px); line-height: 1.2; text-transform: capitalize; }
+  .t-h4s { font-size: clamp(24px, 2.2vw, 32px); line-height: 1.25; text-transform: capitalize; }
+  .t-h5 { font-size: 24px; line-height: 32px; }
+
+  .t-xxl,
+  .t-disp-body,
+  .t-xl,
+  .t-l,
+  .t-r,
+  .t-s {
+    font-family: var(--font-futura);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .t-disp-body { font-size: clamp(22px, 1.95vw, 28px); line-height: 36px; }
+  .t-xxl { font-size: clamp(18px, 1.67vw, 24px); line-height: 32px; }
+  .t-xl { font-size: clamp(17px, 1.39vw, 20px); line-height: 28px; }
+  .t-l { font-size: 18px; line-height: 26px; }
+  .t-r { font-size: 16px; line-height: 24px; }
+  .t-s { font-size: 14px; line-height: 20px; }
+
+  /* Endless horizontal strip (gallery, names ticker). Content is rendered twice; -50% loops it. */
+  .marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee var(--marquee-duration, 40s) linear infinite;
+  }
+  .marquee:hover {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      animation: none;
+    }
+  }
+
+  /* Horizontal carousels: hide the scrollbar, keep native swipe/scroll. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
