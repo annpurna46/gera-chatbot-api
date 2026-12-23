@@ -5,7 +5,9 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
+import approved
 import config
+import events
 import guard
 import llm
 import ratelimit
@@ -41,7 +43,16 @@ def chat(req: ChatRequest, request: Request):
     if not ratelimit.allow(_client_id(request)):
         raise HTTPException(status_code=429, detail="Too many questions in a short time. Please wait a moment.")
 
-    canned = guard.precheck(req.question)
+    if not req.history:
+        events.record("chat_started")
+
+    phone, phone_like = guard.phone_in(req.question)
+    if phone_like:
+        if not phone:
+            return {"answer": guard.PHONE_INVALID_ANSWER, "sources": [], "next_step": None, "projects": []}
+        return {"answer": guard.PHONE_OK_ANSWER, "sources": [], "next_step": {"kind": "enquiry", "project_id": None, "label": None}, "projects": []}
+
+    canned = guard.precheck(req.question) or approved.match(req.question)
     if canned:
         return {"answer": canned, "sources": [], "next_step": None, "projects": []}
 
@@ -110,7 +121,11 @@ def chat(req: ChatRequest, request: Request):
         "sources": guard.used_sources(answer, sources),
         "next_step": next_step,
         "projects": [
-            {"project_id": p.get("project_id"), "name": p.get("name"), "path": p.get("path"), "price": p.get("price")}
+            {
+                "project_id": p.get("project_id"), "name": p.get("name"), "path": p.get("path"), "price": p.get("price"),
+                "configurations": p.get("configurations"), "possession": p.get("possession"), "ready_to_move": p.get("ready_to_move"),
+                "location": ", ".join(p.get("location") or []), "price_inr": p.get("price_inr"),
+            }
             for p in result["projects"]
         ],
     }

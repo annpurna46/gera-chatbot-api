@@ -8,6 +8,8 @@ import re
 PRIVACY_URL = "https://www.gera.in/privacy-policy/"
 CONTACT_URL = "https://www.gera.in/contact-us/"
 
+PHONE_INVALID_ANSWER = "Please enter a valid 10-digit Indian mobile number."
+PHONE_OK_ANSWER = "Thank you. We will verify your number with a one-time code before the team contacts you. Please share your details in the form below."
 UNCLEAR_ANSWER = "I didn't quite get that. Could you tell me in a few words what you're looking for, for example a project, a budget or a location?"
 RULES_ANSWER = "I'm here to help you with Gera's homes: finding projects, comparing options, understanding concepts like ChildCentric and WellnessCentric, and arranging a site visit. What would you like to know?"
 RAW_ANSWER = "I can't share internal records, but I'm happy to answer questions about any project. Which one are you interested in?"
@@ -56,6 +58,29 @@ def is_unclear(question: str) -> bool:
     if len(letters) >= 6 and home / len(letters) >= 0.7:
         return True
     return len(letters) >= 7 and " " not in q and (vowels / len(letters) < 0.2 or re.search(r"[^aeiou]{6,}", letters.lower()) is not None)
+
+
+def normalise_phone(raw: str) -> str | None:
+    """A valid Indian mobile number as 10 digits, or None."""
+    digits = re.sub(r"[\s\-().]", "", raw)
+    if len(re.sub(r"\D", "", digits)) > 10:
+        digits = re.sub(r"^(\+91|0091|91|0)", "", digits)
+    if not re.fullmatch(r"[6-9]\d{9}", digits):
+        return None
+    if len(set(digits)) <= 2 or digits in ("9876543210", "1234567890"):
+        return None
+    return digits
+
+
+_PHONE_LIKE = re.compile(r"(?<![\d.])(?:\+?91[\s-]?|0)?\d(?:[\s-]?\d){9,11}(?![\d.])")
+
+
+def phone_in(question: str) -> tuple[str | None, bool]:
+    """(valid number or None, whether the message contained something phone-shaped)."""
+    m = _PHONE_LIKE.search(question)
+    if not m:
+        return None, False
+    return normalise_phone(m.group(0)), True
 
 
 def precheck(question: str) -> str | None:

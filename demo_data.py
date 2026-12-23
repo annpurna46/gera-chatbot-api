@@ -76,7 +76,7 @@ def search(where: dict) -> list[dict]:
             return False
         return True
 
-    out = [{k: v for k, v in p.items() if k != "price_inr"} for p in PROJECTS if hit(p)]
+    out = [dict(p) for p in PROJECTS if hit(p)]
     if where.get("sortBy") == "PRICE_DESC":
         out.reverse()
     return out[:8]

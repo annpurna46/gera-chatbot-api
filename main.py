@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import config
 import indexer
 import vectorstore
-from routers import chat, lead, reindex, status
+from routers import chat, lead, reindex, status, tools
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -28,10 +28,11 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=config.ALLOWED_ORIGINS,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "X-Admin-Secret"],
 )
 
 app.include_router(chat.router)
 app.include_router(lead.router)
+app.include_router(tools.router)
 app.include_router(reindex.router)
 app.include_router(status.router)

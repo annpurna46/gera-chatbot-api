@@ -62,3 +62,5 @@ DEMO_DATA = os.environ.get("CHATBOT_DEMO_DATA", "false").lower() == "true"
 
 # Where confirmed leads are POSTed (Gera Core lead API). Empty: leads are appended to leads.jsonl on this server.
 LEAD_WEBHOOK_URL = os.environ.get("CHATBOT_LEAD_WEBHOOK_URL", "")
+SMS_WEBHOOK_URL = os.environ.get("CHATBOT_SMS_WEBHOOK_URL", "")  # delivers OTPs; empty in demo mode shows the code on screen
+REQUIRE_OTP = os.environ.get("CHATBOT_REQUIRE_OTP", "true").lower() == "true"

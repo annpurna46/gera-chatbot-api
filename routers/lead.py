@@ -14,7 +14,10 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 import config
+import events
+import otp
 import ratelimit
+import slots
 
 log = logging.getLogger("gera.chatbot.lead")
 router = APIRouter()
@@ -32,18 +35,13 @@ class Lead(BaseModel):
     project_name: str = Field(default="", max_length=120)
     visit_preference: str = Field(default="", max_length=120)
     consent: bool = False
+    otp_token: str = Field(default="", max_length=200)
+    slot_id: str = Field(default="", max_length=30)
+    context: str = Field(default="", max_length=1500)
     instance: Literal["site", "reports"] = "site"
 
 
-def normalise_phone(raw: str) -> str | None:
-    """A valid Indian mobile number as 10 digits, or None."""
-    digits = re.sub(r"[\s\-().]", "", raw)
-    digits = re.sub(r"^(\+91|0091|91|0)", "", digits) if len(re.sub(r"\D", "", digits)) > 10 else digits
-    if not re.fullmatch(r"[6-9]\d{9}", digits):
-        return None
-    if len(set(digits)) <= 2 or digits in ("9876543210", "1234567890"):  # 0000000000-style and keyboard-run numbers
-        return None
-    return digits
+from guard import normalise_phone  # noqa: E402
 
 
 def _forward(record: dict) -> None:
@@ -75,11 +73,24 @@ def submit_lead(lead: Lead, request: Request):
     if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]{2,}", email):
         raise HTTPException(status_code=422, detail="That email address doesn't look right.")
 
+    verified = bool(lead.otp_token) and otp.token_ok(phone, lead.otp_token)
+    if config.REQUIRE_OTP and not verified:
+        raise HTTPException(status_code=422, detail="Please verify your mobile number with the one-time code first.")
+
     ref = "GL-" + secrets.token_hex(3).upper()
+    booking_id = slot_label = None
+    if lead.kind == "site_visit":
+        if not lead.slot_id:
+            raise HTTPException(status_code=422, detail="Please choose a visit slot.")
+        booking_id = "BK-" + secrets.token_hex(3).upper()
+        slot_label = slots.book(lead.slot_id, {"booking_id": booking_id, "ref": ref, "project": lead.project_name})
+        if not slot_label:
+            raise HTTPException(status_code=409, detail="That slot has just been taken. Please pick another.")
     record = {
         "ref": ref, "received_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "kind": lead.kind, "name": name, "phone": phone, "email": email,
         "project_id": lead.project_id, "project_name": lead.project_name, "visit_preference": lead.visit_preference.strip(),
-        "instance": lead.instance, "consent": True, "otp_verified": False,
+        "instance": lead.instance, "consent": True, "otp_verified": verified, "booking_id": booking_id, "slot": slot_label,
+        "context": lead.context.strip(),
     }
     try:
         if config.LEAD_WEBHOOK_URL:
@@ -92,4 +103,5 @@ def submit_lead(lead: Lead, request: Request):
         # Never claim success when the record was not saved.
         raise HTTPException(status_code=502, detail="We couldn't submit your details just now. Please try again in a moment.")
     log.info("Lead %s stored (%s)", ref, lead.kind)
-    return {"ok": True, "ref": ref}
+    events.record("visit_booked" if booking_id else "need_captured", ref=ref)
+    return {"ok": True, "ref": ref, "booking_id": booking_id, "slot": slot_label}
