@@ -13,6 +13,7 @@ Two providers (CHATBOT_LLM_PROVIDER, see config.py):
 Both share the prompts, the tools and the tool execution below.
 """
 import json
+import os
 import logging
 import urllib.error
 import urllib.request
@@ -274,6 +275,8 @@ def _bedrock_create(model: str, instance: str, messages: list[dict], tools: list
     }
     if last_round:
         kwargs["tool_choice"] = {"type": "none"}
+    if config.LLM_PROVIDER == "anthropic" and not os.environ.get("CHATBOT_EFFORT"):
+        kwargs.pop("output_config", None)  # direct API: only send effort when explicitly configured
     try:
         return _bedrock().messages.create(**kwargs)
     except anthropic.RateLimitError as exc:
