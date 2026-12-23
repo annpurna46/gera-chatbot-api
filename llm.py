@@ -438,7 +438,16 @@ def _answer_once(instance: str, question: str, history: list[dict], context_chun
     captured: dict = {"next_step": None, "projects": []}
 
     if config.LLM_PROVIDER in ("bedrock", "anthropic"):
-        text = _answer_bedrock(instance, history, user_content, captured)
+        try:
+            text = _answer_bedrock(instance, history, user_content, captured)
+        except (LLMError, LLMBusy) as exc:
+            # Claude unavailable (no credit, outage, quota): fall back to the OpenAI-compatible endpoint if one is configured.
+            if config.LLM_PROVIDER == "anthropic" and config.LLM_API_KEY:
+                log.warning("Claude failed (%s); answering with %s", str(exc)[:120], config.LLM_MODEL)
+                captured.update({"next_step": None, "projects": []})
+                text = _answer_openai(instance, history, user_content, captured)
+            else:
+                raise
     elif config.LLM_PROVIDER == "openai":
         text = _answer_openai(instance, history, user_content, captured)
     else:
