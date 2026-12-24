@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useChat } from "@/components/chat/ChatWidget";
 import { ButtonLink } from "@/components/ui/Button";
 
 type Props = {
@@ -16,7 +16,7 @@ type Props = {
 
 /** Figma: Hero (2789:15973, Home V2) — 800px brand image, "Let's Outdo.", slide pager, Ask Gera search with rotating prompts. */
 export function HomeHero({ title, poster, slides = [poster], brandFilmUrl, prompts }: Props) {
-  const router = useRouter();
+  const { openChat } = useChat();
   const [query, setQuery] = useState("");
   const [prompt, setPrompt] = useState(0);
   const [slide, setSlide] = useState(0);
@@ -37,7 +37,10 @@ export function HomeHero({ title, poster, slides = [poster], brandFilmUrl, promp
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     const q = query.trim();
-    if (q) router.push(`/search?q=${encodeURIComponent(q)}`);
+    if (!q) return;
+    // The banner search hands the question to the Gera assistant, which opens in a large modal.
+    openChat(q);
+    setQuery("");
   }
 
   const isVideoFile = /\.(mp4|webm)(\?|$)/i.test(brandFilmUrl);

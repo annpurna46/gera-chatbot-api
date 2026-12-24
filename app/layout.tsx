@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant, Jost, Manrope } from "next/font/google";
 import { SideRail } from "@/components/layout/SideRail";
 import { Footer } from "@/components/layout/Footer";
+import { ChatProvider } from "@/components/chat/ChatWidget";
 import "./globals.css";
 
 const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"], display: "swap" });
@@ -19,11 +20,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     // Font variables sit on <html> so the :root font stacks in globals.css can resolve them.
     <html lang="en-IN" className={`${manrope.variable} ${jost.variable} ${cormorant.variable}`}>
       <body>
-        <SideRail />
-        <div className="lg:pl-[var(--rail-width)]">
-          <main>{children}</main>
-          <Footer />
-        </div>
+        <ChatProvider>
+          <SideRail />
+          <div className="lg:pl-[var(--rail-width)]">
+            <main>{children}</main>
+            <Footer />
+          </div>
+        </ChatProvider>
       </body>
     </html>
   );
