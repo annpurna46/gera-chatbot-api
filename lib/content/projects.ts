@@ -8,7 +8,7 @@
  * These are kept as in Figma so the layout matches, and must be replaced with Gera's data.
  */
 
-export type ProjectSegment = "childcentric" | "wellnesscentric";
+export type ProjectSegment = "childcentric" | "wellnesscentric" | "international";
 
 export type ProjectSummary = {
   slug: string;
@@ -26,12 +26,23 @@ export type ProjectSummary = {
 
 export const listingPage = {
   title: "Sed proin tortor porta tellus urna id.", // COPY PENDING (Figma lorem)
+  listTitle: "Lorem ipsum set duet.", // COPY PENDING (Figma lorem)
+  featured: {
+    label: "FEATURED PROJECT",
+    image: "/images/listing/featured.jpg",
+    name: "THE CROWN AT GERA'S ISLE ROYALE",
+    place: "Bavadhan, Pune • Established Neighbourhood",
+    blurb: "Luxury 3 & 4 BHK residences for elevated living.",
+    cta: "View Project",
+    slug: "the-crown-at-geras-isle-royale",
+  },
   intro:
     "Lorem ipsum dolor sit amet consectetur. Sit egestas faucibus fusce ut. Cras lorem tincidunt enim magna nunc viverra urna turpis. Odio mus cursus cursus adipiscing eget. Semper accumsan sit velit amet risus tincidunt neque.", // COPY PENDING
   tabs: [
-    { label: "All Residential", value: "" },
-    { label: "ChildCentric Homes", value: "childcentric" },
-    { label: "WellnessCentric Homes", value: "wellnesscentric" },
+    { label: "All", value: "" },
+    { label: "ChildCentric® Homes", value: "childcentric" },
+    { label: "WellnessCentric Homes™", value: "wellnesscentric" },
+    { label: "International", value: "international" },
   ],
   perPage: 9,
 };
@@ -42,21 +53,21 @@ export const finder = {
     { name: "city", label: "City", options: ["Pune", "Goa", "San Francisco"] },
     { name: "type", label: "Property Type", options: ["Residential", "Commercial"] },
     { name: "config", label: "Configuration", options: ["2 BHK", "3 BHK", "4 BHK"] },
-    { name: "possession", label: "Possession", options: ["Ready to Move", "Under Construction", "New Launch"] },
+    { name: "possession", label: "Possession", options: ["Ready for Possession", "Under Construction", "New Launch"] },
   ],
 };
 
 const card = { type: "Residential" as const, status: "Under Construction", price: "₹ 4.10 Cr*", config: "4 BHK Sky Villas" };
 
 export const projects: ProjectSummary[] = [
-  { ...card, slug: "greensville-skyvillas-residences", name: "GREENSVILLE SKYVILLAS RESIDENCES", location: "Kharadi, Pune", city: "Pune", image: "/images/projects/card-greensville.png", segments: [] },
-  { ...card, slug: "geras-avive-towers", name: "GERA’S AVIVE TOWERS", location: "East Kharadi, Pune", city: "Pune", image: "/images/projects/card-avive-towers.png", segments: [] },
-  { ...card, slug: "the-crown-at-geras-isle-royale", name: "THE CROWN AT GERA’S ISLE ROYALE", location: "Kharadi, Pune", city: "Pune", image: "/images/projects/card-isle-royale.png", segments: [] },
-  { ...card, slug: "geras-island-of-joy", name: "GERA’S ISLAND OF JOY", location: "East Kharadi, Pune", city: "Pune", image: "/images/projects/card-island-of-joy.png", segments: ["childcentric"] },
-  { ...card, slug: "geras-joy-on-the-treetops", name: "GERA’S JOY ON THE TREETOPS", location: "Hinjewadi, Pune", city: "Pune", image: "/images/projects/card-joy-on-the-treetops.png", segments: ["childcentric"] },
-  { ...card, slug: "geras-planet-of-joy", name: "GERA’S PLANET OF JOY", location: "Upper Kharadi, Pune", city: "Pune", image: "/images/projects/card-planet-of-joy.png", segments: ["childcentric"] },
-  { ...card, slug: "woodhaven", name: "WOODHAVEN", location: "California, San Francisco", city: "San Francisco", image: "/images/projects/card-woodhaven.png", segments: [] },
-  { ...card, slug: "1288-howard", name: "1288 HOWARD", location: "California, San Francisco", city: "San Francisco", image: "/images/projects/card-1288-howard.png", segments: [] },
+  { ...card, slug: "greensville-skyvillas-residences", status: "Under Construction", name: "GREENSVILLE SKYVILLAS RESIDENCES", location: "Kharadi, Pune", city: "Pune", image: "/images/projects/card-greensville.png", segments: [] },
+  { ...card, slug: "geras-avive-towers", status: "Ready for Possession", name: "GERA’S AVIVE TOWERS", location: "East Kharadi, Pune", city: "Pune", image: "/images/projects/card-avive-towers.png", segments: [] },
+  { ...card, slug: "the-crown-at-geras-isle-royale", status: "Under Construction", name: "THE CROWN AT GERA’S ISLE ROYALE", location: "Kharadi, Pune", city: "Pune", image: "/images/projects/card-isle-royale.png", segments: [] },
+  { ...card, slug: "geras-island-of-joy", status: "Ready for Possession", name: "GERA’S ISLAND OF JOY", location: "East Kharadi, Pune", city: "Pune", image: "/images/projects/card-island-of-joy.png", segments: ["childcentric"] },
+  { ...card, slug: "geras-joy-on-the-treetops", status: "Ready for Possession", name: "GERA’S JOY ON THE TREETOPS", location: "Hinjewadi, Pune", city: "Pune", image: "/images/projects/card-joy-on-the-treetops.png", segments: ["childcentric"] },
+  { ...card, slug: "geras-planet-of-joy", status: "Under Construction", name: "GERA’S PLANET OF JOY", location: "Upper Kharadi, Pune", city: "Pune", image: "/images/projects/card-planet-of-joy.png", segments: ["childcentric"] },
+  { ...card, slug: "woodhaven", status: "Under Construction", name: "WOODHAVEN", location: "California, San Francisco", city: "San Francisco", image: "/images/projects/card-woodhaven.png", segments: ["international"] },
+  { ...card, slug: "1288-howard", status: "Ready for Possession", name: "1288 HOWARD", location: "California, San Francisco", city: "San Francisco", image: "/images/projects/card-1288-howard.png", segments: ["international"] },
 ];
 
 export type Stat = { value: string; label: string };

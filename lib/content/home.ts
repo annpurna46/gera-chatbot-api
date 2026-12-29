@@ -80,7 +80,7 @@ export const home = {
         { name: "city", label: "City", options: ["Pune", "Goa"] },
         { name: "type", label: "Property Type", options: ["Residential", "Commercial"] },
         { name: "config", label: "Configuration", options: ["2 BHK", "3 BHK", "4 BHK"] },
-        { name: "possession", label: "Possession", options: ["Ready to Move", "Under Construction", "New Launch"] },
+        { name: "possession", label: "Possession", options: ["Ready for Possession", "Under Construction", "New Launch"] },
       ],
     },
   },

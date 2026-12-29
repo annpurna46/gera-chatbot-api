@@ -44,7 +44,7 @@ export default async function ProjectDetailPage({ params }: Params) {
   const more = moreProjects.slugs.map((s) => projects.find((x) => x.slug === s)).filter((x) => x !== undefined);
 
   return (
-    <>
+    <div className="gb">
       <ProjectBanner name={p.name} location={p.location} gallery={p.gallery} />
       <ProjectOverview slug={slug} {...p.overview} />
       <ProjectHighlights {...p.highlights} />
@@ -70,6 +70,6 @@ export default async function ProjectDetailPage({ params }: Params) {
           </ul>
         </Container>
       </section>
-    </>
+    </div>
   );
 }

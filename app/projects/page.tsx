@@ -40,21 +40,33 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   const page = Math.min(pages, Math.max(1, Number(one("page")) || 1));
   const shown = list.slice((page - 1) * listingPage.perPage, page * listingPage.perPage);
 
+  const feat = listingPage.featured;
   return (
-    <div className="pt-16 pb-16 lg:pt-32 lg:pb-32">
+    <div className="gb pt-16 pb-16 lg:pt-[100px] lg:pb-32">
       <Container className="flex flex-col gap-20 lg:gap-40">
         <header className="flex flex-col items-end gap-6">
-          <h1 className="t-display w-full text-text">{listingPage.title}</h1>
+          <h1 className="t-h2 w-full text-text">{listingPage.title}</h1>
           <p className="t-xl max-w-[763px] text-body">{listingPage.intro}</p>
         </header>
 
+        <Link href={`/projects/${feat.slug}`} className="group relative block aspect-[1186/680] overflow-hidden bg-ink text-white">
+          <Image src={feat.image} alt="" fill priority sizes="(min-width: 1280px) 1186px, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+          <span className="t-s absolute top-6 left-6 rounded-[2px] bg-accent px-3 py-1.5">{feat.label}</span>
+          <div className="absolute inset-x-6 bottom-6 flex flex-col justify-between gap-4 border-t border-white/40 pt-4 md:inset-x-10 md:flex-row md:items-end">
+            <div><p className="t-disp-body">{feat.name}</p><p className="t-xl text-[#ff8d38]">{feat.place}</p></div>
+            <div className="flex items-end gap-10"><p className="t-xl hidden max-w-[258px] md:block">{feat.blurb}</p><span className="t-l underline underline-offset-4">{feat.cta}</span></div>
+          </div>
+        </Link>
+
         <section aria-label="Projects" className="flex flex-col items-center gap-14">
-          <nav aria-label="Project type" className="no-scrollbar w-full max-w-[1028px] overflow-x-auto">
-            <ul className="flex min-w-max gap-6 border-b-2 border-text/30 sm:gap-16">
+          <h2 className="t-h2 w-full text-text">{listingPage.listTitle}</h2>
+          <nav aria-label="Project type" className="no-scrollbar w-full overflow-x-auto">
+            <ul className="flex min-w-max gap-6 border-b border-text/30 sm:min-w-0 sm:gap-0">
               {listingPage.tabs.map((t) => {
                 const active = (filters.segment ?? "") === t.value;
                 return (
-                  <li key={t.label} className="-mb-[2px] px-2 sm:w-[300px] sm:px-0">
+                  <li key={t.label} className="-mb-px px-2 sm:flex-1 sm:px-0">
                     <Link
                       href={pageHref({ ...filters, segment: t.value || undefined }, 1)}
                       aria-current={active ? "page" : undefined}

@@ -220,3 +220,15 @@ body {
     display: none;
   }
 }
+
+/*
+ * "Gera Blue" mockups (About Us, WellnessCentric Homes, Project Listing) are set in Montserrat
+ * Light/Regular. Wrapping a page in .gb swaps the Futura/Canela stacks used by the .t-* styles.
+ */
+.gb {
+  --font-futura: var(--font-montserrat), system-ui, sans-serif;
+  --font-canela: var(--font-montserrat), system-ui, sans-serif;
+  font-family: var(--font-montserrat), system-ui, sans-serif;
+}
+.gb .t-xxl, .gb .t-disp-body, .gb .t-xl, .gb .t-l, .gb .t-r, .gb .t-s { font-weight: 400; }
+.gb .t-h1, .gb .t-h2, .gb .t-h3, .gb .t-h4, .gb .t-h4s { text-transform: none; }

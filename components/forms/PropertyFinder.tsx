@@ -19,7 +19,7 @@ type Props = {
 export function PropertyFinder({ title, filters, values = {}, keep = {} }: Props) {
   return (
     <div className="flex flex-col items-center gap-12 bg-brand px-6 py-12">
-      <h3 className="t-h4s text-center text-white">{title}</h3>
+      <h3 className="t-h4 text-center text-white">{title}</h3>
       <form action="/projects" method="get" className="flex w-full flex-col items-stretch gap-8 lg:flex-row lg:items-end lg:gap-12">
         {Object.entries(keep).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
         <div className="grid flex-1 grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -41,7 +41,7 @@ export function PropertyFinder({ title, filters, values = {}, keep = {} }: Props
           ))}
         </div>
         <Button type="submit" tone="light" className="lg:w-[274px] lg:shrink-0">
-          Show matching properties
+          Search Properties
         </Button>
       </form>
     </div>
