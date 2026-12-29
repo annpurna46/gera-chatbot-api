@@ -79,10 +79,10 @@ export const about = {
   awards: {
     title: "Awards & Accolades",
     items: [
-      { n: "01", title: "Themed Project of the Year", source: "15th Realty+ Conclave and Excellence Awards 2024, Pune" },
-      { n: "02", title: "Commercial Project - Office Building", source: "Economic Times Real Estate Awards’ 2024" },
-      { n: "03", title: "Gera World App - Innovation of the year", source: "Realty+ Prop Tech Awards, 2020" },
-      { n: "04", title: "ET Now Luxury Project of the Year", source: "15th Realty+ Conclave and Excellence Awards 2024, Pune" },
+      { n: "01", trophy: { src: "/images/about/trophy-1.png", left: 280, top: -77, w: 148, h: 331 }, title: "Themed Project of the Year", source: "15th Realty+ Conclave and Excellence Awards 2024, Pune" },
+      { n: "02", trophy: { src: "/images/about/trophy-2.png", left: 241, top: -56, w: 230, h: 288 }, title: "Commercial Project - Office Building", source: "Economic Times Real Estate Awards’ 2024" },
+      { n: "03", trophy: { src: "/images/about/trophy-3.png", left: 283, top: -76, w: 145, h: 328 }, title: "Gera World App - Innovation of the year", source: "Realty+ Prop Tech Awards, 2020" },
+      { n: "04", trophy: { src: "/images/about/trophy-4.png", left: 302, top: -63, w: 123, h: 301 }, title: "ET Now Luxury Project of the Year", source: "15th Realty+ Conclave and Excellence Awards 2024, Pune" },
     ],
   },
   life: {

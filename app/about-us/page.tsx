@@ -71,10 +71,21 @@ export default function AboutPage() {
           <h2 id="awards-h" className="t-h2 text-text lg:text-right">{awards.title}</h2>
           <ol className="border-b border-text/15">
             {awards.items.map((a) => (
-              <li key={a.n} className="grid items-center gap-4 border-t border-text/15 py-8 lg:grid-cols-[468px_1fr_250px] lg:gap-0">
-                <span className="text-[clamp(40px,3.9vw,56px)] leading-none font-light text-text/30">{a.n}</span>
+              <li key={a.n} tabIndex={0} className="group relative grid items-center gap-4 border-t border-text/15 py-8 outline-none lg:grid-cols-[468px_1fr_250px] lg:gap-0">
+                <span className="text-[clamp(40px,3.9vw,56px)] leading-none font-light text-text/30 transition-colors duration-300 group-focus-visible:text-text group-hover:text-text">{a.n}</span>
                 <h3 className="t-h4s max-w-[404px] text-text">{a.title}</h3>
                 <p className="t-r text-text">{a.source}</p>
+                {/* Trophy photo from Figma's hover state: fades in over the row, overflowing it above and below. */}
+                <Image
+                  src={a.trophy.src}
+                  alt=""
+                  width={a.trophy.w}
+                  height={a.trophy.h}
+                  sizes="230px"
+                  aria-hidden
+                  className="pointer-events-none absolute z-10 hidden object-contain opacity-0 transition-all duration-300 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 translate-y-2 lg:block"
+                  style={{ left: a.trophy.left, top: a.trophy.top, width: a.trophy.w, height: a.trophy.h }}
+                />
               </li>
             ))}
           </ol>
